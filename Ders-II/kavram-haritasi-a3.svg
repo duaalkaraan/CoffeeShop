@@ -1,0 +1,136 @@
+<svg width="1404" height="993" viewBox="0 0 1404 993" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1404" height="993" fill="#F7EFE6"/>
+  <rect x="28" y="28" width="1348" height="937" rx="30" fill="#FFF9F3" stroke="#E7D6C5" stroke-width="2"/>
+
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#5A3827" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#A06A39"/>
+    </marker>
+  </defs>
+
+  <text x="702" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#3D2618">
+    CoffeeShop Projesi - Kavram Haritası
+  </text>
+  <text x="702" y="110" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#7C6658">
+    ASP.NET Core MVC tabanlı modern kafe web uygulaması
+  </text>
+
+  <rect x="468" y="142" width="468" height="132" rx="30" fill="#6F4832" filter="url(#shadow)"/>
+  <text x="702" y="194" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="700" fill="#FFF8F1">
+    CoffeeShop Web Uygulaması
+  </text>
+  <text x="702" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#F2E3D4">
+    Kahve, içecek ve tatlı ürünlerini yönetmek
+  </text>
+  <text x="702" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#F2E3D4">
+    ve sipariş sürecini dijitalleştirmek için geliştirildi
+  </text>
+
+  <line x1="702" y1="274" x2="222" y2="354" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="702" y1="274" x2="510" y2="354" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="702" y1="274" x2="894" y2="354" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="702" y1="274" x2="1182" y2="354" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="354" width="324" height="296" rx="26" fill="#FFFFFF" stroke="#E9D9CB" stroke-width="2" filter="url(#shadow)"/>
+  <text x="222" y="398" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#3D2618">
+    Müşteri Tarafı
+  </text>
+  <text x="90" y="438" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Ana sayfa ve ürün vitrini</text>
+  <text x="90" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kahveler, içecekler, tatlılar</text>
+  <text x="90" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Ürün detay modalı</text>
+  <text x="90" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kategoriye göre filtreleme</text>
+  <text x="90" y="566" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Sepete ekleme ve güncelleme</text>
+  <text x="90" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Giriş yaptıktan sonra sipariş verme</text>
+  <text x="90" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Responsive kullanıcı deneyimi</text>
+
+  <rect x="384" y="354" width="324" height="296" rx="26" fill="#FFFFFF" stroke="#E9D9CB" stroke-width="2" filter="url(#shadow)"/>
+  <text x="546" y="398" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#3D2618">
+    Sipariş Sistemi
+  </text>
+  <text x="414" y="438" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Sepete ürün ekleme</text>
+  <text x="414" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kahve ve içecek için boyut seçimi</text>
+  <text x="414" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Ürün adedi değiştirme</text>
+  <text x="414" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Sepetten ürün silme</text>
+  <text x="414" y="566" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Checkout ile adres alma</text>
+  <text x="414" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• “Birine gönder” özelliği</text>
+  <text x="414" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Hediye notu ve alıcı bilgisi</text>
+
+  <rect x="708" y="354" width="324" height="296" rx="26" fill="#FFFFFF" stroke="#E9D9CB" stroke-width="2" filter="url(#shadow)"/>
+  <text x="870" y="398" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#3D2618">
+    Admin Paneli
+  </text>
+  <text x="738" y="438" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Güvenli admin girişi</text>
+  <text x="738" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kahve yönetimi (CRUD)</text>
+  <text x="738" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• İçecek yönetimi (CRUD)</text>
+  <text x="738" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Tatlı yönetimi (CRUD)</text>
+  <text x="738" y="566" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kategori yönetimi</text>
+  <text x="738" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Sipariş listeleme ve durum güncelleme</text>
+  <text x="738" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Ayarlar ekranı</text>
+
+  <rect x="1032" y="354" width="312" height="296" rx="26" fill="#FFFFFF" stroke="#E9D9CB" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1188" y="398" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#3D2618">
+    Veritabanı
+  </text>
+  <text x="1062" y="438" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kullanıcı tablosu</text>
+  <text x="1062" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kahve tablosu</text>
+  <text x="1062" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• İçecek tablosu</text>
+  <text x="1062" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Tatlı tablosu</text>
+  <text x="1062" y="566" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kategori tabloları</text>
+  <text x="1062" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Sipariş ve sipariş detayları</text>
+  <text x="1062" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Ayarlar tablosu</text>
+
+  <line x1="222" y1="650" x2="222" y2="720" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="546" y1="650" x2="546" y2="720" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="870" y1="650" x2="870" y2="720" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="1188" y1="650" x2="1188" y2="720" stroke="#A06A39" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="720" width="300" height="214" rx="24" fill="#FFFDF9" stroke="#E9D9CB" stroke-width="2"/>
+  <text x="210" y="764" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#3D2618">
+    Kullanılan Teknolojiler
+  </text>
+  <text x="86" y="804" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• ASP.NET Core MVC</text>
+  <text x="86" y="836" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Entity Framework Core</text>
+  <text x="86" y="868" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• SQL Server</text>
+  <text x="86" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Razor View yapısı</text>
+
+  <rect x="368" y="720" width="300" height="214" rx="24" fill="#FFFDF9" stroke="#E9D9CB" stroke-width="2"/>
+  <text x="518" y="764" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#3D2618">
+    Arayüz Özellikleri
+  </text>
+  <text x="392" y="804" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Responsive tasarım</text>
+  <text x="392" y="836" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Modal ve popup kullanımı</text>
+  <text x="392" y="868" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kahverengi modern tema</text>
+  <text x="392" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Dinamik içerik güncelleme</text>
+
+  <rect x="676" y="720" width="300" height="214" rx="24" fill="#FFFDF9" stroke="#E9D9CB" stroke-width="2"/>
+  <text x="826" y="764" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#3D2618">
+    Yönetim İşlemleri
+  </text>
+  <text x="700" y="804" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Ürün ekleme ve düzenleme</text>
+  <text x="700" y="836" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Görsel yükleme ve değiştirme</text>
+  <text x="700" y="868" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Kategori ekleme ve silme</text>
+  <text x="700" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#6F5A4D">• Sipariş durumu yönetimi</text>
+
+  <rect x="984" y="720" width="188" height="214" rx="24" fill="#FFFDF9" stroke="#E9D9CB" stroke-width="2"/>
+  <text x="1078" y="764" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#3D2618">
+    Proje Amacı
+  </text>
+  <text x="1004" y="804" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#6F5A4D">• Kafe ürünlerini tanıtmak</text>
+  <text x="1004" y="836" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#6F5A4D">• Siparişi dijitalleştirmek</text>
+  <text x="1004" y="868" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#6F5A4D">• Modern kullanıcı deneyimi</text>
+  <text x="1004" y="900" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#6F5A4D">• Yönetimi kolaylaştırmak</text>
+
+  <rect x="1188" y="720" width="156" height="214" rx="24" fill="#FFFDF9" stroke="#E9D9CB" stroke-width="2"/>
+  <text x="1266" y="764" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#3D2618">
+    Sistem Akışı
+  </text>
+  <text x="1206" y="800" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#6F5A4D">1. Ziyaretçi ana</text>
+  <text x="1206" y="820" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#6F5A4D">   sayfaya girer</text>
+  <text x="1206" y="846" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#6F5A4D">2. Ürünü inceler</text>
+  <text x="1206" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#6F5A4D">3. Sepete ekler</text>
+  <text x="1206" y="898" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#6F5A4D">4. Giriş yapar</text>
+  <text x="1206" y="924" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#6F5A4D">5. Sipariş verir</text>
+</svg>

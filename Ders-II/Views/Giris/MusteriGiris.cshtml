@@ -1,0 +1,209 @@
+@using Microsoft.EntityFrameworkCore
+@inject Ders_II.Data.Ders_IIContext Db
+@{
+    var ayar = Db.Ayar.AsNoTracking().FirstOrDefault();
+    var markaAdi = string.IsNullOrWhiteSpace(ayar?.MarkaAdi) ? "CoffeeShop" : ayar!.MarkaAdi;
+    ViewData["Title"] = $"{markaAdi} | Müşteri Girişi";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Manrope', sans-serif;
+            background:
+                linear-gradient(135deg, rgba(18,10,7,.72), rgba(69,40,26,.5)),
+                url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+            display: grid;
+            place-items: center;
+            color: #fff9f3;
+            padding: 16px;
+        }
+
+        .panel {
+            width: min(560px, 100%);
+            padding: 30px;
+            border-radius: 32px;
+            border: 1px solid rgba(255,255,255,.14);
+            background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08));
+            backdrop-filter: blur(18px);
+            box-shadow: 0 40px 100px rgba(17, 10, 6, .35);
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            color: rgba(255,255,255,.72);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 24px;
+            padding: 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.1);
+        }
+
+        .tab {
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 16px;
+            background: transparent;
+            color: rgba(255,255,255,.66);
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .tab.active {
+            background: #fff3e5;
+            color: #24160f;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+        }
+
+        .sub {
+            margin: 0 0 24px;
+            color: rgba(255,255,255,.72);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .error {
+            margin-bottom: 16px;
+            padding: 13px 15px;
+            border-radius: 16px;
+            background: rgba(196, 67, 67, .15);
+            border: 1px solid rgba(255, 130, 130, .24);
+            color: #ffd0d0;
+            font-size: 13px;
+        }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .field { margin-bottom: 14px; }
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #f0dcc7;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,.12);
+            background: rgba(255,255,255,.1);
+            color: #fff;
+            outline: none;
+        }
+
+        .field input::placeholder { color: rgba(255,255,255,.45); }
+
+        .btn {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 999px;
+            border: 0;
+            cursor: pointer;
+            font-weight: 800;
+            background: #fff3e5;
+            color: #24160f;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="panel">
+        <a href="/Giris/Index" class="back">← Ana sayfaya don</a>
+
+        <div class="tabs">
+            <button type="button" class="tab active" onclick="switchTab('login', this)">Giris yap</button>
+            <button type="button" class="tab" onclick="switchTab('register', this)">Hesap oluştur</button>
+        </div>
+
+        @if (ViewBag.Hata != null)
+        {
+            <div class="error">@ViewBag.Hata</div>
+        }
+
+        <section id="login" class="section active">
+            <h1>Tekrar hos geldin</h1>
+            <p class="sub">Menuye, sepete ve siparis akisina devam etmek icin hesabina giris yap.</p>
+            <form method="post" action="/Giris/Kontrol">
+                @Html.AntiForgeryToken()
+                <div class="field">
+                    <label>E-posta</label>
+                    <input type="email" name="email" placeholder="ornek@email.com" required />
+                </div>
+                <div class="field">
+                    <label>Sifre</label>
+                    <input type="password" name="sifre" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn">Giris yap</button>
+            </form>
+        </section>
+
+        <section id="register" class="section">
+            <h1>Yeni hesap oluştur</h1>
+            <p class="sub">Kendi hesabini ac, sonra urunleri inceleyip sayfa yenilenmeden siparis akisina gec.</p>
+            <form method="post" action="/Giris/KayitOl">
+                @Html.AntiForgeryToken()
+                <div class="field">
+                    <label>Ad soyad</label>
+                    <input type="text" name="AdSoyad" placeholder="Adiniz Soyadiniz" required />
+                </div>
+                <div class="field">
+                    <label>E-posta</label>
+                    <input type="email" name="Email" placeholder="ornek@email.com" required />
+                </div>
+                <div class="field">
+                    <label>Sifre</label>
+                    <input type="password" name="Sifre" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn">Hesap oluştur</button>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        function switchTab(id, button) {
+            document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            button.classList.add('active');
+        }
+
+        @if (ViewBag.Tab == "kayit")
+        {
+            <text>switchTab('register', document.querySelectorAll('.tab')[1]);</text>
+        }
+    </script>
+</body>
+</html>

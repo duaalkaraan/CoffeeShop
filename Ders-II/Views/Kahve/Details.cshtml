@@ -1,0 +1,29 @@
+﻿@model Ders_II.Models.Kahve
+
+@{
+    ViewData["Title"] = "Kahve Detayı";
+}
+
+<style>
+    :root { --kahve: #6F4E37; --kahve-koyu: #3E2723; --krem: #FFF8F0; --altin: #C8A96E; }
+    body { background: var(--krem) !important; }
+    .form-card { background: white; border-radius: 16px; padding: 2rem; max-width: 500px; margin: 2rem auto; box-shadow: 0 4px 20px rgba(111,78,55,0.1); }
+    .form-baslik { color: var(--kahve-koyu); font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e8d5c0; }
+    .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0e8e0; }
+    .info-label { color: var(--kahve); font-weight: 500; }
+    .fiyat { color: var(--kahve); font-weight: 700; font-size: 1.1rem; }
+    .btn-geri { background: #f0e8e0; color: var(--kahve); border: none; padding: 10px 20px; border-radius: 10px; text-decoration: none; display: inline-block; margin-top: 1rem; }
+    .btn-geri:hover { background: #e8d5c0; color: var(--kahve-koyu); }
+</style>
+
+<div class="container">
+    <div class="form-card">
+        <div class="form-baslik">Kahve Detayı</div>
+        <div class="info-row"><span class="info-label">İçecek Adı</span><span>@Model?.Baslik</span></div>
+        <div class="info-row"><span class="info-label">Kategori</span><span>@Model?.Kategori?.KategoriAdi</span></div>
+        <div class="info-row"><span class="info-label">Açıklama</span><span>@Model?.Aciklama</span></div>
+        <div class="info-row"><span class="info-label">Boyut</span><span>@Model?.Boyut</span></div>
+        <div class="info-row"><span class="info-label">Fiyat</span><span class="fiyat">@Model?.Fiyat ₺</span></div>
+        <a asp-action="Index" class="btn-geri">Listeye Dön</a>
+    </div>
+</div>

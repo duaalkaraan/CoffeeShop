@@ -1,0 +1,296 @@
+@model IEnumerable<Ders_II.ViewModels.SiparisAdminViewModel>
+@{
+    ViewData["Title"] = "Sipariş Yönetimi";
+    ViewData["Subtitle"] = "Gelen siparişleri buradan takip edebilirsiniz";
+    ViewData["Active"] = "siparis";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+<style>
+    .page-stack { display: grid; gap: 18px; }
+    .hero { display: flex; align-items: start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .hero-copy { display: flex; align-items: start; gap: 16px; }
+    .hero-line { width: 5px; min-height: 74px; border-radius: 999px; background: linear-gradient(180deg, #9b6635, #e1c29f); }
+    .hero h1 { margin: 0 0 8px; font-family: 'Playfair Display', serif; font-size: 28px; color: #2d1c13; }
+    .hero p { margin: 0; color: #7f6758; line-height: 1.75; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .stat { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 14px; align-items: center; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.84); border: 1px solid rgba(95,63,43,.08); box-shadow: 0 16px 32px rgba(63,38,24,.06); }
+    .stat-icon { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; background: #f5e7d7; color: #8a5a33; font-size: 24px; }
+    .stat-label { color: #8b7465; font-size: 13px; margin-bottom: 6px; }
+    .stat-value { font-size: 18px; font-weight: 800; color: #2d1c13; margin-bottom: 4px; }
+    .stat-sub { color: #8b7465; font-size: 12px; }
+    .filters { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px; border-radius: 22px; background: rgba(255,255,255,.7); border: 1px solid rgba(95,63,43,.08); }
+    .filters input, .filters select { height: 48px; padding: 0 14px; border-radius: 15px; border: 1px solid rgba(95,63,43,.10); background: #fff; color: #2d1c13; outline: none; }
+    .filters input { min-width: 260px; }
+    .filters select { min-width: 180px; }
+    .action-lite { height: 48px; padding: 0 18px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; background: linear-gradient(135deg, #8f5b2f, #6d431f); color: #fff8f2; }
+    .action-subtle { height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid rgba(95,63,43,.10); cursor: pointer; font-weight: 800; background: #fff; color: #6d4a32; display:inline-flex; align-items:center; }
+    .table-wrap { overflow: hidden; border-radius: 22px; border: 1px solid rgba(95,63,43,.08); background: rgba(255,255,255,.86); box-shadow: 0 18px 36px rgba(63,38,24,.06); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: linear-gradient(135deg, #5a3824, #3d2518); }
+    th { padding: 16px 18px; text-align: left; color: #fff3e7; font-size: 13px; font-weight: 700; }
+    td { padding: 16px 18px; border-bottom: 1px solid rgba(95,63,43,.08); vertical-align: middle; }
+    tbody tr:hover td { background: #fffaf5; }
+    .order-name { font-weight: 800; color: #2d1c13; margin-bottom: 4px; }
+    .order-sub { color: #7f6758; font-size: 13px; line-height: 1.6; }
+    .pill { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 999px; background: #f6eadc; color: #7f522f; font-size: 12px; font-weight: 700; }
+    .pill.gift { background: #fde9ee; color: #af4f6b; }
+    .status-waiting { background: #fff0d8; color: #9a6500; }
+    .status-road { background: #e2efff; color: #2f67aa; }
+    .status-done { background: #e3f6e7; color: #2f7c42; }
+    .status-cancel { background: #fde8e5; color: #bf5143; }
+    .price { font-weight: 800; color: #2d1c13; white-space: nowrap; }
+    .actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 0; cursor: pointer; font-size: 15px; }
+    .icon-view { background: #f7eee4; color: #6f482d; }
+    .icon-delete { background: #fdecea; color: #c25545; }
+    .status-form { display: flex; gap: 8px; align-items: center; }
+    .status-form select { height: 40px; border-radius: 12px; border: 1px solid rgba(95,63,43,.10); padding: 0 12px; background: #fff; }
+    .status-form button { height: 40px; border-radius: 12px; border: 0; padding: 0 12px; cursor: pointer; font-weight: 800; background: #f3e7da; color: #6d4a32; }
+    .empty { padding: 60px 24px; text-align: center; color: #8b7465; font-size: 15px; }
+    .ov { display: none; position: fixed; inset: 0; background: rgba(42,27,18,.36); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+    .ov.show { display: flex; }
+    .modal { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; padding: 24px; border-radius: 24px; background: #fffaf5; box-shadow: 0 30px 60px rgba(48,29,19,.18); }
+    .modal h3 { margin: 0 0 18px; font-family: 'Playfair Display', serif; color: #2d1c13; font-size: 24px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .detail-card { padding: 18px; border-radius: 18px; background: #fff; border: 1px solid rgba(95,63,43,.08); }
+    .detail-card strong { display: block; margin-bottom: 8px; color: #2d1c13; }
+    .detail-card p { margin: 0; color: #7f6758; line-height: 1.7; }
+    .detail-list { display: grid; gap: 12px; }
+    .detail-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid rgba(95,63,43,.08); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .modal-btn { height: 46px; padding: 0 18px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; background: #f3e7da; color: #6d4a32; }
+    @@media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 760px) { .stats { grid-template-columns: 1fr; } .detail-grid { grid-template-columns: 1fr; } .table-wrap { overflow-x: auto; } table { min-width: 1220px; } }
+</style>
+}
+
+<div class="page-stack">
+    <section class="hero">
+        <div class="hero-copy">
+            <div class="hero-line"></div>
+            <div>
+                <h1>Sipariş Yönetimi</h1>
+                <p>Gelen siparişleri, teslimat bilgilerini ve sipariş durumlarını tek ekrandan yönetebilirsiniz.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <article class="stat"><div class="stat-icon">🧾</div><div><div class="stat-label">Toplam Sipariş</div><div class="stat-value">@ViewBag.ToplamSiparis</div><div class="stat-sub">Listelenen tüm siparişler</div></div></article>
+        <article class="stat"><div class="stat-icon">⏳</div><div><div class="stat-label">Hazırlanıyor</div><div class="stat-value">@ViewBag.BekleyenSiparis</div><div class="stat-sub">Aktif hazırlık sürecindeki siparişler</div></div></article>
+        <article class="stat"><div class="stat-icon">🎁</div><div><div class="stat-label">Hediye Siparişi</div><div class="stat-value">@ViewBag.HediyeSiparis</div><div class="stat-sub">Başkasına gönderilen siparişler</div></div></article>
+        <article class="stat"><div class="stat-icon">₺</div><div><div class="stat-label">Toplam Ciro</div><div class="stat-value">@(((decimal)ViewBag.Ciro).ToString("N2")) ₺</div><div class="stat-sub">Listelenen siparişlerin toplamı</div></div></article>
+    </section>
+
+    <section class="filters">
+        <form method="get" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <input type="text" name="arama" value="@ViewBag.SeciliArama" placeholder="Sipariş no, müşteri veya ürün ara..." />
+            <input type="date" name="tarih" value="@ViewBag.SeciliTarih" />
+            <select name="durum">
+                <option value="">Tüm durumlar</option>
+                <option value="Hazırlanıyor" selected="@((string)ViewBag.SeciliDurum == "Hazırlanıyor" ? "selected" : null)">Hazırlanıyor</option>
+                <option value="Yolda" selected="@((string)ViewBag.SeciliDurum == "Yolda" ? "selected" : null)">Yolda</option>
+                <option value="Tamamlandı" selected="@((string)ViewBag.SeciliDurum == "Tamamlandı" ? "selected" : null)">Tamamlandı</option>
+                <option value="İptal" selected="@((string)ViewBag.SeciliDurum == "İptal" ? "selected" : null)">İptal</option>
+            </select>
+            <button type="submit" class="action-lite">Filtrele</button>
+            <a href="/Siparis" class="action-subtle">Temizle</a>
+        </form>
+    </section>
+
+    <section class="table-wrap">
+        @if (!Model.Any())
+        {
+            <div class="empty">Henüz sipariş oluşmadı.</div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sipariş</th>
+                        <th>Müşteri</th>
+                        <th>Kalem</th>
+                        <th>Toplam</th>
+                        <th>Durum</th>
+                        <th style="text-align:right;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var siparis in Model)
+                    {
+                        var detayJson = System.Text.Json.JsonSerializer.Serialize(siparis.Detaylar);
+                        var durumSinif = siparis.Durum == "Hazırlanıyor" ? "status-waiting"
+                            : siparis.Durum == "Yolda" ? "status-road"
+                            : siparis.Durum == "Tamamlandı" ? "status-done"
+                            : siparis.Durum == "İptal" ? "status-cancel"
+                            : string.Empty;
+                        <tr>
+                            <td>
+                                <div class="order-name">#@siparis.Id</div>
+                                <div class="order-sub">@siparis.SiparisTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+                            </td>
+                            <td>
+                                <div class="order-name">@siparis.MusteriAdi</div>
+                                <div class="order-sub">@(string.IsNullOrWhiteSpace(siparis.TeslimatKisi) ? "Doğrudan müşteri" : siparis.TeslimatKisi)</div>
+                            </td>
+                            <td>
+                                <span class="pill">@siparis.ToplamKalem ürün</span>
+                                @if (siparis.HediyeMi)
+                                {
+                                    <span class="pill gift" style="margin-left:8px;">Hediye</span>
+                                }
+                            </td>
+                            <td class="price">@siparis.ToplamTutar.ToString("N2") ₺</td>
+                            <td><span class="pill @durumSinif">@siparis.Durum</span></td>
+                            <td>
+                                <div class="actions">
+                                    <form method="post" action="/Siparis/DurumGuncelle" class="status-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@siparis.Id" />
+                                        <select name="durum">
+                                            <option value="Hazırlanıyor" selected="@(siparis.Durum == "Hazırlanıyor" ? "selected" : null)">Hazırlanıyor</option>
+                                            <option value="Yolda" selected="@(siparis.Durum == "Yolda" ? "selected" : null)">Yolda</option>
+                                            <option value="Tamamlandı" selected="@(siparis.Durum == "Tamamlandı" ? "selected" : null)">Tamamlandı</option>
+                                            <option value="İptal" selected="@(siparis.Durum == "İptal" ? "selected" : null)">İptal</option>
+                                        </select>
+                                        <button type="submit">Kaydet</button>
+                                    </form>
+                                    <button type="button"
+                                            class="icon-btn icon-view js-view"
+                                            data-id="@siparis.Id"
+                                            data-musteri="@siparis.MusteriAdi"
+                                            data-tarih="@siparis.SiparisTarihi.ToString("dd.MM.yyyy HH:mm")"
+                                            data-durum="@siparis.Durum"
+                                            data-toplam="@siparis.ToplamTutar.ToString("N2")"
+                                            data-adres="@siparis.Adres"
+                                            data-kisi="@siparis.TeslimatKisi"
+                                            data-telefon="@siparis.TeslimatTelefonu"
+                                            data-hediye="@(siparis.HediyeMi ? "Evet" : "Hayır")"
+                                            data-mesaj="@siparis.HediyeMesaji"
+                                            data-detay='@Html.Raw(detayJson)'>👁</button>
+                                    <button type="button" class="icon-btn icon-delete js-delete" data-id="@siparis.Id" data-name="#@siparis.Id - @siparis.MusteriAdi">🗑</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<div class="ov" id="mDetay">
+    <div class="modal">
+        <h3 id="dBaslik">Sipariş Detayı</h3>
+        <div class="detail-grid">
+            <div class="detail-card">
+                <strong>Müşteri ve Teslimat</strong>
+                <p id="dMusteri"></p>
+                <p id="dKisi" style="margin-top:8px;"></p>
+                <p id="dTelefon" style="margin-top:8px;"></p>
+            </div>
+            <div class="detail-card">
+                <strong>Sipariş Bilgisi</strong>
+                <p id="dTarih"></p>
+                <p id="dDurum" style="margin-top:8px;"></p>
+                <p id="dToplam" style="margin-top:8px;"></p>
+            </div>
+        </div>
+
+        <div class="detail-card" style="margin-bottom:18px;">
+            <strong>Adres</strong>
+            <p id="dAdres"></p>
+        </div>
+
+        <div class="detail-card" style="margin-bottom:18px;">
+            <strong>Hediye Notu</strong>
+            <p id="dHediye"></p>
+        </div>
+
+        <div class="detail-list" id="dDetaylar"></div>
+
+        <div class="modal-actions">
+            <button type="button" class="modal-btn" onclick="kapatDetay()">Kapat</button>
+        </div>
+    </div>
+</div>
+
+<div class="ov" id="mSil">
+    <div class="modal" style="width:min(420px,100%);">
+        <h3>Siparişi Sil</h3>
+        <p id="silYazi" style="color:#7f6758; line-height:1.7;"></p>
+        <form method="post" action="/Siparis/Sil">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="silId" />
+            <div class="modal-actions">
+                <button type="submit" class="modal-btn" style="background:#c25545; color:#fff9f3;">Sil</button>
+                <button type="button" class="modal-btn" onclick="kapatSil()">Vazgeç</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function acDetay(button) {
+        document.getElementById('dBaslik').textContent = 'Sipariş #' + button.dataset.id;
+        document.getElementById('dMusteri').textContent = 'Müşteri: ' + (button.dataset.musteri || '-');
+        document.getElementById('dKisi').textContent = 'Teslimat Kişisi: ' + (button.dataset.kisi || 'Doğrudan müşteri');
+        document.getElementById('dTelefon').textContent = 'Telefon: ' + (button.dataset.telefon || '-');
+        document.getElementById('dTarih').textContent = 'Tarih: ' + (button.dataset.tarih || '-');
+        document.getElementById('dDurum').textContent = 'Durum: ' + (button.dataset.durum || '-');
+        document.getElementById('dToplam').textContent = 'Toplam: ' + (button.dataset.toplam || '0') + ' ₺';
+        document.getElementById('dAdres').textContent = button.dataset.adres || '-';
+        document.getElementById('dHediye').textContent = button.dataset.hediye === 'Evet'
+            ? (button.dataset.mesaj || 'Bu sipariş hediye olarak işaretlenmiş.')
+            : 'Hediye siparişi değil.';
+
+        const detaylar = JSON.parse(button.dataset.detay || '[]');
+        const liste = document.getElementById('dDetaylar');
+        liste.innerHTML = '';
+
+        detaylar.forEach(item => {
+            const satir = document.createElement('div');
+            satir.className = 'detail-item';
+            satir.innerHTML = `
+                <div>
+                    <strong style="display:block; margin-bottom:4px;">${item.UrunAdi}</strong>
+                    <span style="color:#7f6758; font-size:13px;">${item.UrunTipi} • ${item.Adet} adet</span>
+                </div>
+                <strong>${Number(item.SatirToplam).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺</strong>
+            `;
+            liste.appendChild(satir);
+        });
+
+        document.getElementById('mDetay').classList.add('show');
+    }
+
+    function kapatDetay() {
+        document.getElementById('mDetay').classList.remove('show');
+    }
+
+    function acSil(button) {
+        document.getElementById('silId').value = button.dataset.id;
+        document.getElementById('silYazi').textContent = button.dataset.name + ' siparişini silmek istediğinize emin misiniz?';
+        document.getElementById('mSil').classList.add('show');
+    }
+
+    function kapatSil() {
+        document.getElementById('mSil').classList.remove('show');
+    }
+
+    document.body.addEventListener('click', function (event) {
+        const button = event.target.closest('.js-view');
+        if (button) acDetay(button);
+
+        const silButton = event.target.closest('.js-delete');
+        if (silButton) acSil(silButton);
+
+        if (event.target.id === 'mDetay') kapatDetay();
+        if (event.target.id === 'mSil') kapatSil();
+    });
+</script>
+}

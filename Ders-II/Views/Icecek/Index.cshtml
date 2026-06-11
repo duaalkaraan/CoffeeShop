@@ -1,0 +1,367 @@
+﻿@model IEnumerable<Ders_II.Models.Icecek>
+@{
+    ViewData["Title"] = "İçecek Yönetimi";
+    ViewData["Subtitle"] = "İçecek ürünleri paneli";
+    ViewData["Active"] = "icecek";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+<style>
+    .page-stack { display: grid; gap: 18px; }
+    .hero { display: flex; align-items: start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .hero-copy { display: flex; align-items: start; gap: 16px; }
+    .hero-line { width: 5px; min-height: 74px; border-radius: 999px; background: linear-gradient(180deg, #9b6635, #e1c29f); }
+    .hero h1 { margin: 0 0 8px; font-family: 'Playfair Display', serif; font-size: 28px; color: #2d1c13; }
+    .hero p { margin: 0; color: #7f6758; line-height: 1.75; }
+    .add-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 220px; height: 52px; padding: 0 22px; border-radius: 16px; border: 0; background: linear-gradient(135deg, #8f5b2f, #6d431f); color: #fff8f2; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 20px 35px rgba(79,49,29,.14); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .stat { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 14px; align-items: center; padding: 18px; border-radius: 22px; background: rgba(255,255,255,.84); border: 1px solid rgba(95,63,43,.08); box-shadow: 0 16px 32px rgba(63,38,24,.06); }
+    .stat-icon { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; background: #f5e7d7; color: #8a5a33; font-size: 26px; }
+    .stat-label { color: #8b7465; font-size: 13px; margin-bottom: 6px; }
+    .stat-value { font-size: 18px; font-weight: 800; color: #2d1c13; margin-bottom: 4px; }
+    .stat-sub { color: #8b7465; font-size: 12px; }
+    .filters { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto auto; gap: 14px; align-items: center; padding: 16px; border-radius: 22px; background: rgba(255,255,255,.7); border: 1px solid rgba(95,63,43,.08); }
+    .field, .action-lite { height: 50px; border-radius: 15px; border: 1px solid rgba(95,63,43,.10); background: rgba(255,255,255,.92); color: #2d1c13; font-size: 14px; }
+    .search-field { position: relative; }
+    .search-field input { width: 100%; height: 50px; padding: 0 42px 0 16px; border: 0; outline: none; background: transparent; color: #2d1c13; }
+    .search-field span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #8a5a33; }
+    select.field { width: 100%; padding: 0 14px; outline: none; }
+    .action-lite { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; font-weight: 700; cursor: pointer; }
+    .table-wrap { overflow: hidden; border-radius: 22px; border: 1px solid rgba(95,63,43,.08); background: rgba(255,255,255,.86); box-shadow: 0 18px 36px rgba(63,38,24,.06); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: linear-gradient(135deg, #5a3824, #3d2518); }
+    th { padding: 16px 18px; text-align: left; color: #fff3e7; font-size: 13px; font-weight: 700; }
+    td { padding: 16px 18px; border-bottom: 1px solid rgba(95,63,43,.08); vertical-align: middle; }
+    tbody tr:hover td { background: #fffaf5; }
+    .product-cell { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: center; }
+    .thumb { width: 70px; height: 70px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(95,63,43,.08); background: #f3e3d0; display: grid; place-items: center; color: #8a5a33; font-size: 24px; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .name { font-weight: 800; color: #2d1c13; margin-bottom: 4px; }
+    .desc { color: #7f6758; font-size: 13px; line-height: 1.65; }
+    .pill { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 999px; background: #f6eadc; color: #7f522f; font-size: 12px; font-weight: 700; }
+    .price { font-weight: 800; color: #2d1c13; white-space: nowrap; }
+    .actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 0; cursor: pointer; font-size: 16px; }
+    .icon-edit { background: #f7eee4; color: #6f482d; }
+    .icon-delete { background: #fdecea; color: #c25545; }
+    .empty { padding: 60px 24px; text-align: center; color: #8b7465; font-size: 15px; }
+    .ov { display: none; position: fixed; inset: 0; background: rgba(42,27,18,.36); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+    .ov.show { display: flex; }
+    .modal { position: relative; width: min(520px, 100%); max-height: 90vh; overflow: hidden; border-radius: 24px; background: #fffaf5; box-shadow: 0 30px 60px rgba(48,29,19,.18); }
+    .modal-scroll { max-height: 90vh; overflow-y: auto; overflow-x: hidden; padding: 24px; padding-right: 18px; box-sizing: border-box; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(111,72,50,.32) transparent; }
+    .modal-scroll::-webkit-scrollbar { width: 10px; }
+    .modal-scroll::-webkit-scrollbar-thumb { background: rgba(111,72,50,.28); border-radius: 999px; }
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(95,63,43,.10); background: #fff; color: #6d4a32; font-size: 22px; line-height: 1; cursor: pointer; display: grid; place-items: center; z-index: 2; }
+    .modal h3 { margin: 0 0 18px; font-family: 'Playfair Display', serif; color: #2d1c13; font-size: 24px; }
+    .fg { margin-bottom: 14px; }
+    .fg label { display: block; margin-bottom: 7px; color: #6f594b; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .fg input, .fg select, .fg textarea { width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(95,63,43,.10); background: #fff; outline: none; }
+    .preview-box { display: grid; gap: 10px; margin-top: 10px; }
+    .preview-box img { width: 120px; height: 120px; border-radius: 16px; object-fit: cover; border: 1px solid rgba(95,63,43,.10); background: #f3e3d0; }
+    .preview-remove { display: inline-flex; align-items: center; gap: 10px; color: #7f6758; font-size: 13px; font-weight: 700; line-height: 1; padding: 10px 12px; border-radius: 12px; background: #fffaf5; border: 1px solid rgba(95,63,43,.08); width: fit-content; margin-top: 2px; }
+    .preview-remove input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #8f5b2f; flex: 0 0 auto; vertical-align: middle; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+    .modal-btn { height: 48px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; }
+    .modal-save { background: linear-gradient(135deg, #8f5b2f, #6d431f); color: #fff9f3; }
+    .modal-cancel { background: #f3e7da; color: #6d4a32; }
+    @@media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filters { grid-template-columns: 1fr 1fr; } }
+    @@media (max-width: 760px) { .stats { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr; } .hero { flex-direction: column; } .actions { justify-content: start; } .table-wrap { overflow-x: auto; } table { min-width: 940px; } }
+</style>
+}
+
+<div class="page-stack">
+    <section class="hero">
+        <div class="hero-copy">
+            <div class="hero-line"></div>
+            <div>
+                <h1>İçecek Yönetimi</h1>
+                <p>İçecek ürünlerini buradan kolayca yönetebilir, ekleyebilir ve düzenleyebilirsiniz.</p>
+            </div>
+        </div>
+        <button type="button" class="add-btn" onclick="acModal('mEkle')">+ Yeni İçecek Ekle</button>
+    </section>
+
+    <section class="stats">
+        <article class="stat"><div class="stat-icon">🥤</div><div><div class="stat-label">Toplam İçecek</div><div class="stat-value">@ViewBag.ToplamUrun</div><div class="stat-sub">Listelenen tüm içecekler</div></div></article>
+        <article class="stat"><div class="stat-icon">🏷</div><div><div class="stat-label">Kategori Sayısı</div><div class="stat-value">@ViewBag.KategoriSayisi</div><div class="stat-sub">Aktif içecek kategorileri</div></div></article>
+        <article class="stat"><div class="stat-icon">↘</div><div><div class="stat-label">En Uygun Fiyat</div><div class="stat-value">@(((decimal)ViewBag.EnDusukFiyat).ToString("N2")) ₺</div><div class="stat-sub">Menüdeki en düşük fiyat</div></div></article>
+        <article class="stat"><div class="stat-icon">↗</div><div><div class="stat-label">En Yüksek Fiyat</div><div class="stat-value">@(((decimal)ViewBag.EnYuksekFiyat).ToString("N2")) ₺</div><div class="stat-sub">Menüdeki en yüksek fiyat</div></div></article>
+    </section>
+
+    <section class="filters">
+        <div class="field search-field">
+            <input type="text" id="searchInput" placeholder="İçecek veya kategori ara..." />
+            <span>⌕</span>
+        </div>
+        <select id="kategoriFilter" class="field">
+            <option value="">Tüm kategoriler</option>
+            @foreach (var kat in (IEnumerable<Ders_II.Models.IcecekKategori>)ViewBag.Kategoriler)
+            {
+                <option value="@kat.KategoriAdi">@kat.KategoriAdi</option>
+            }
+        </select>
+        <select id="boyutFilter" class="field">
+            <option value="">Tüm boyutlar</option>
+            <option value="Küçük">Küçük</option>
+            <option value="Orta">Orta</option>
+            <option value="Büyük">Büyük</option>
+            <option value="Fincan">Fincan</option>
+        </select>
+        <button type="button" class="action-lite" onclick="uygulaFiltre()">Filtrele</button>
+        <button type="button" class="action-lite" onclick="temizleFiltre()">Temizle</button>
+    </section>
+
+    <section class="table-wrap">
+        @if (!Model.Any())
+        {
+            <div class="empty">Henüz içecek eklenmemiş.</div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>İçecek</th>
+                        <th>Kategori</th>
+                        <th>Boyut</th>
+                        <th>Fiyat</th>
+                        <th style="text-align:right;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="urunTablo">
+                    @foreach (var k in Model)
+                    {
+                        <tr data-name="@k.Baslik" data-category="@k.Kategori?.KategoriAdi" data-size="@k.Boyut">
+                            <td>
+                                <div class="product-cell">
+                                    <div class="thumb">
+                                        @if (!string.IsNullOrEmpty(k.ResimYolu))
+                                        {
+                                            <img src="@k.ResimYolu" alt="@k.Baslik" />
+                                        }
+                                        else
+                                        {
+                                            <span>🥤</span>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="name">@k.Baslik</div>
+                                        <div class="desc">@k.Aciklama</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="pill">@k.Kategori?.KategoriAdi</span></td>
+                            <td>@k.Boyut</td>
+                            <td class="price">@k.Fiyat.ToString("N2") ₺</td>
+                            <td>
+                                <div class="actions">
+                                    <button type="button"
+                                            class="icon-btn icon-edit js-edit"
+                                            data-id="@k.Id"
+                                            data-baslik="@k.Baslik"
+                                            data-aciklama="@k.Aciklama"
+                                            data-fiyat="@k.Fiyat.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-boyut="@k.Boyut"
+                                            data-kategori="@k.KategoriId"
+                                            data-resim="@k.ResimYolu">✎</button>
+                                    <button type="button" class="icon-btn icon-delete js-delete" data-id="@k.Id" data-baslik="@k.Baslik">🗑</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<div class="ov" id="mSil">
+    <div class="modal">
+        <button type="button" class="modal-close" onclick="kapModal('mSil')">×</button>
+        <div class="modal-scroll">
+            <h3>İçeceği Sil</h3>
+            <p id="silYazi" style="color:#7f6758; line-height:1.8; margin:0 0 18px;"></p>
+            <form method="post" action="/Icecek/Delete">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="silId" />
+                <div class="modal-actions">
+                    <button type="submit" class="modal-btn modal-save" style="background:#c25545;">Sil</button>
+                    <button type="button" class="modal-btn modal-cancel" onclick="kapModal('mSil')">Vazgeç</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="ov" id="mEkle">
+    <div class="modal">
+        <button type="button" class="modal-close" onclick="kapModal('mEkle')">×</button>
+        <div class="modal-scroll">
+            <h3>Yeni İçecek Ekle</h3>
+            <form method="post" action="/Icecek/Create" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="fg"><label>İçecek Adı</label><input type="text" name="Baslik" required /></div>
+                <div class="fg"><label>Açıklama</label><textarea name="Aciklama" rows="3"></textarea></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="fg"><label>Fiyat</label><input type="number" name="Fiyat" step="0.01" required /></div>
+                    <div class="fg">
+                        <label>Varsayılan Boyut</label>
+                        <select name="Boyut">
+                            <option value="Küçük">Küçük</option>
+                            <option value="Orta">Orta</option>
+                            <option value="Büyük">Büyük</option>
+                            <option value="Fincan">Fincan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fg">
+                    <label>Kategori</label>
+                    <select name="KategoriId" required>
+                        <option value="">Seçin...</option>
+                        @foreach (var kat in (IEnumerable<Ders_II.Models.IcecekKategori>)ViewBag.Kategoriler)
+                        {
+                            <option value="@kat.Id">@kat.KategoriAdi</option>
+                        }
+                    </select>
+                </div>
+                <div class="fg"><label>Ürün Görseli</label><input type="file" name="resim" accept="image/*" /></div>
+                <div class="modal-actions">
+                    <button type="submit" class="modal-btn modal-save">Kaydet</button>
+                    <button type="button" class="modal-btn modal-cancel" onclick="kapModal('mEkle')">İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="ov" id="mDuzenle">
+    <div class="modal">
+        <button type="button" class="modal-close" onclick="kapModal('mDuzenle')">×</button>
+        <div class="modal-scroll">
+            <h3>İçeceği Düzenle</h3>
+            <form method="post" action="/Icecek/Edit" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" id="eId" />
+                <input type="hidden" name="ResimYolu" id="eResimYolu" />
+                <div class="fg"><label>İçecek Adı</label><input type="text" name="Baslik" id="eBaslik" required /></div>
+                <div class="fg"><label>Açıklama</label><textarea name="Aciklama" id="eAciklama" rows="3"></textarea></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="fg"><label>Fiyat</label><input type="number" name="Fiyat" id="eFiyat" step="0.01" required /></div>
+                    <div class="fg">
+                        <label>Varsayılan Boyut</label>
+                        <select name="Boyut" id="eBoyut">
+                            <option value="Küçük">Küçük</option>
+                            <option value="Orta">Orta</option>
+                            <option value="Büyük">Büyük</option>
+                            <option value="Fincan">Fincan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fg">
+                    <label>Kategori</label>
+                    <select name="KategoriId" id="eKategori" required>
+                        @foreach (var kat in (IEnumerable<Ders_II.Models.IcecekKategori>)ViewBag.Kategoriler)
+                        {
+                            <option value="@kat.Id">@kat.KategoriAdi</option>
+                        }
+                    </select>
+                </div>
+                <div class="fg">
+                    <label>Görsel Güncelle</label>
+                    <input type="file" name="resim" accept="image/*" />
+                    <div class="preview-box">
+                        <img id="eResimOnizleme" src="" alt="Mevcut görsel" style="display:none;" />
+                        <label class="preview-remove"><input type="checkbox" name="resimSil" id="eResimSil" value="true" /> Mevcut görseli kaldır</label>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="modal-btn modal-save">Güncelle</button>
+                    <button type="button" class="modal-btn modal-cancel" onclick="kapModal('mDuzenle')">İptal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function acModal(id) { document.getElementById(id).classList.add('show'); }
+    function kapModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function acDuzenle(id, baslik, aciklama, fiyat, boyut, kategoriId, resimYolu) {
+        document.getElementById('eId').value = id;
+        document.getElementById('eBaslik').value = baslik;
+        document.getElementById('eAciklama').value = aciklama;
+        document.getElementById('eFiyat').value = fiyat;
+        document.getElementById('eBoyut').value = boyut;
+        document.getElementById('eKategori').value = kategoriId;
+        document.getElementById('eResimYolu').value = resimYolu || '';
+        document.getElementById('eResimSil').checked = false;
+        const onizleme = document.getElementById('eResimOnizleme');
+        if (resimYolu) {
+            onizleme.src = resimYolu;
+            onizleme.style.display = 'block';
+        } else {
+            onizleme.src = '';
+            onizleme.style.display = 'none';
+        }
+        acModal('mDuzenle');
+    }
+
+    function silOnay(id, baslik) {
+        document.getElementById('silId').value = id;
+        document.getElementById('silYazi').innerText = '"' + baslik + '" ürününü silmek istediğinize emin misiniz?';
+        acModal('mSil');
+    }
+
+    function uygulaFiltre() {
+        const metin = document.getElementById('searchInput').value.toLowerCase();
+        const kategori = document.getElementById('kategoriFilter').value.toLowerCase();
+        const boyut = document.getElementById('boyutFilter').value.toLowerCase();
+
+        document.querySelectorAll('#urunTablo tr').forEach(row => {
+            const ad = (row.dataset.name || '').toLowerCase();
+            const kategoriAdi = (row.dataset.category || '').toLowerCase();
+            const boyutAdi = (row.dataset.size || '').toLowerCase();
+            const metinUygun = !metin || ad.includes(metin) || kategoriAdi.includes(metin);
+            const kategoriUygun = !kategori || kategoriAdi === kategori;
+            const boyutUygun = !boyut || boyutAdi === boyut;
+            row.style.display = (metinUygun && kategoriUygun && boyutUygun) ? '' : 'none';
+        });
+    }
+
+    function temizleFiltre() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('kategoriFilter').value = '';
+        document.getElementById('boyutFilter').value = '';
+        uygulaFiltre();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', uygulaFiltre);
+    document.body.addEventListener('click', function (event) {
+        const editButton = event.target.closest('.js-edit');
+        if (editButton) {
+            acDuzenle(
+                editButton.dataset.id,
+                editButton.dataset.baslik || '',
+                editButton.dataset.aciklama || '',
+                editButton.dataset.fiyat || '',
+                editButton.dataset.boyut || '',
+                editButton.dataset.kategori || '',
+                editButton.dataset.resim || ''
+            );
+            return;
+        }
+
+        const deleteButton = event.target.closest('.js-delete');
+        if (deleteButton) {
+            silOnay(deleteButton.dataset.id, deleteButton.dataset.baslik || '');
+        }
+    });
+    window.addEventListener('click', e => { if (e.target.classList.contains('ov')) e.target.classList.remove('show'); });
+</script>
+}
+
+
+

@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Coffee Shop</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .navbar-kahve { background: #3E2723 !important; padding: 0.75rem 2rem; }
+        .navbar-brand-kahve { color: #C8A96E !important; font-family: 'Playfair Display', serif; font-weight: 700; }
+        .nav-link-kahve { color: #d4b896 !important; }
+        .logout-btn { border: 1px solid #C8A96E; color: #C8A96E !important; border-radius: 20px; padding: 5px 15px !important; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-kahve">
+            <div class="container-fluid">
+                <a class="navbar-brand navbar-brand-kahve" asp-controller="Home" asp-action="Index">Coffee Shop</a>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                    <ul class="navbar-nav gap-2">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-kahve" asp-controller="Home" asp-action="Index">🏠 Ana Sayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-kahve logout-btn" asp-controller="Giris" asp-action="Index">🚪 Çıkış Yap</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid px-0">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    
+    @* --- BURASI ÇOK ÖNEMLİ: Hatanın çözümü olan satır --- *@
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

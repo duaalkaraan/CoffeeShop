@@ -1,0 +1,1654 @@
+@using System.Linq
+@using Microsoft.EntityFrameworkCore
+@inject Ders_II.Data.Ders_IIContext Db
+@{
+    Layout = null;
+
+    var ayar = Db.Ayar.AsNoTracking().FirstOrDefault();
+    var markaAdi = string.IsNullOrWhiteSpace(ayar?.MarkaAdi) ? "CoffeeShop" : ayar!.MarkaAdi;
+    var markaAciklama = string.IsNullOrWhiteSpace(ayar?.KisaAciklama) ? "Kahve ve tatlı vitrini" : ayar!.KisaAciklama;
+
+    ViewData["Title"] = markaAdi;
+
+    var kahveler = ViewBag.Kahveler as IEnumerable<Ders_II.Models.Kahve> ?? Enumerable.Empty<Ders_II.Models.Kahve>();
+    var icecekler = ViewBag.Icecekler as IEnumerable<Ders_II.Models.Icecek> ?? Enumerable.Empty<Ders_II.Models.Icecek>();
+    var tatlilar = ViewBag.Tatlilar as IEnumerable<Ders_II.Models.Tatli> ?? Enumerable.Empty<Ders_II.Models.Tatli>();
+    var kahveKategorileri = ViewBag.KahveKategorileri as IEnumerable<Ders_II.Models.KahveKategori> ?? Enumerable.Empty<Ders_II.Models.KahveKategori>();
+    var icecekKategorileri = ViewBag.IcecekKategorileri as IEnumerable<Ders_II.Models.IcecekKategori> ?? Enumerable.Empty<Ders_II.Models.IcecekKategori>();
+    var tatliKategorileri = ViewBag.TatliKategorileri as IEnumerable<Ders_II.Models.TatliKategori> ?? Enumerable.Empty<Ders_II.Models.TatliKategori>();
+
+    var kullaniciAd = Context.Session.GetString("KullaniciAd");
+    var rol = Context.Session.GetString("Rol");
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@markaAdi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #f5ede4;
+            --surface: #fffaf5;
+            --surface-strong: #ffffff;
+            --ink: #2e1c13;
+            --muted: #7d6657;
+            --brown-900: #3d2618;
+            --brown-700: #6f4832;
+            --brown-500: #9a735c;
+            --soft: #f0dfce;
+            --line: rgba(91, 60, 41, .10);
+            --shadow: 0 22px 48px rgba(55, 34, 22, .10);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Manrope', sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top, rgba(184, 139, 101, .14), transparent 28%),
+                linear-gradient(180deg, #fbf6f0 0%, var(--bg) 100%);
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, input, textarea { font: inherit; }
+
+        .shell {
+            width: min(1380px, calc(100% - 32px));
+            margin: 0 auto;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(109, 79, 60, .90);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+
+        .topbar-inner {
+            min-height: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, #4c2f1e, #764d36);
+            color: #fff5ea;
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            box-shadow: 0 14px 28px rgba(26, 14, 8, .16);
+        }
+
+        .brand-copy strong {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #fff6ee;
+        }
+
+        .brand-copy span {
+            display: block;
+            color: rgba(255, 241, 228, .78);
+            font-size: 14px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .chip, .top-btn, .cart-btn {
+            height: 52px;
+            padding: 0 20px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            border: 1px solid rgba(255,255,255,.16);
+            transition: .22s ease;
+            cursor: pointer;
+        }
+
+        .chip {
+            color: #f8ecde;
+            background: rgba(255,255,255,.08);
+        }
+
+        .top-btn {
+            background: #fff8f1;
+            color: var(--brown-900);
+            border-color: rgba(255,255,255,.25);
+        }
+
+        .top-btn.primary {
+            background: linear-gradient(135deg, #70472f, #4a2d1b);
+            color: #fff8f1;
+        }
+
+        .cart-btn {
+            background: #fff8f1;
+            color: var(--brown-900);
+            min-width: 122px;
+            gap: 8px;
+        }
+
+        .chip:hover, .top-btn:hover, .cart-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        main {
+            padding: 28px 0 54px;
+        }
+
+        .hero {
+            display: block;
+            margin-bottom: 34px;
+        }
+
+        .hero-panel {
+            border-radius: 34px;
+            overflow: hidden;
+            border: 1px solid rgba(98, 65, 46, .08);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-panel {
+            position: relative;
+            min-height: 520px;
+            background:
+                linear-gradient(rgba(42, 25, 17, .36), rgba(42, 25, 17, .42)),
+                url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: flex-end;
+            padding: 54px;
+            color: #fff8f2;
+        }
+
+        .hero-content {
+            width: min(680px, 100%);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,.18);
+            background: rgba(255,255,255,.10);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .hero-content h1 {
+            margin: 18px 0 18px;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(48px, 6vw, 88px);
+            line-height: .98;
+        }
+
+        .hero-content p {
+            margin: 0;
+            max-width: 640px;
+            font-size: 21px;
+            line-height: 1.75;
+            color: rgba(255, 244, 234, .86);
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .hero-actions .top-btn, .hero-actions .cart-btn {
+            height: 56px;
+            padding: 0 24px;
+            border: 0;
+        }
+
+        .section {
+            margin-top: 42px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .section-copy h2 {
+            margin: 0 0 8px;
+            font-family: 'Playfair Display', serif;
+            font-size: 34px;
+            color: var(--brown-900);
+        }
+
+        .section-copy p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-chip {
+            height: 46px;
+            padding: 0 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(86, 56, 39, .12);
+            background: rgba(255,255,255,.86);
+            color: var(--brown-700);
+            font-weight: 800;
+            cursor: pointer;
+            transition: .22s ease;
+        }
+
+        .filter-chip.active,
+        .filter-chip:hover {
+            background: var(--brown-900);
+            color: #fff7ef;
+            border-color: transparent;
+        }
+
+        .grid-products {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+            border-radius: 26px;
+            overflow: hidden;
+            background: rgba(255,255,255,.86);
+            border: 1px solid rgba(101, 68, 47, .10);
+            box-shadow: 0 18px 40px rgba(55, 34, 22, .08);
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 46px rgba(55, 34, 22, .14);
+            border-color: rgba(101, 68, 47, .20);
+        }
+
+        .product-image {
+            position: relative;
+            aspect-ratio: 1.15 / 1;
+            background: linear-gradient(145deg, #f0d8bd, #ead0b2);
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .product-fallback {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            font-size: 64px;
+        }
+
+        .type-pill {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(61, 38, 24, .80);
+            color: #fff6ee;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .product-body {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 18px;
+            flex: 1;
+        }
+
+        .product-top {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 14px;
+        }
+
+        .product-top h3 {
+            margin: 0;
+            font-size: 20px;
+            line-height: 1.25;
+            min-height: 50px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+        }
+
+        .product-price {
+            white-space: nowrap;
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--brown-700);
+        }
+
+        .product-desc {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+            min-height: 48px;
+            font-size: 15px;
+        }
+
+        .category-pill {
+            display: inline-flex;
+            align-self: start;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #f3e4d2;
+            color: var(--brown-700);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .product-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn-line, .btn-fill {
+            min-height: 50px;
+            border-radius: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .22s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .btn-line {
+            border: 1px solid rgba(97, 64, 45, .14);
+            background: #fff;
+            color: var(--brown-900);
+        }
+
+        .btn-fill {
+            border: 0;
+            background: linear-gradient(135deg, #744a32, #4b2c1a);
+            color: #fff9f4;
+        }
+
+        .empty-box {
+            padding: 28px;
+            border: 1px dashed rgba(100, 69, 49, .18);
+            border-radius: 24px;
+            background: rgba(255,255,255,.64);
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .section-divider {
+            height: 1px;
+            margin: 34px 0 12px;
+            background: linear-gradient(90deg, transparent, rgba(101, 68, 47, .18), transparent);
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(31, 18, 12, .40);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 90;
+        }
+
+        .overlay.open { display: flex; }
+
+        .modal {
+            width: min(1020px, 100%);
+            height: min(88vh, 920px);
+            max-height: min(88vh, 920px);
+            border-radius: 34px;
+            overflow: hidden;
+            background: #fff9f4;
+            box-shadow: 0 32px 70px rgba(25, 14, 9, .24);
+            border: 1px solid rgba(90, 59, 40, .08);
+        }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: minmax(320px, 1.05fr) minmax(0, .95fr);
+            height: 100%;
+            max-height: inherit;
+        }
+
+        .modal-visual {
+            min-height: 100%;
+            background: linear-gradient(145deg, #f0d8bd, #ead0b2);
+        }
+
+        .modal-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .modal-fallback {
+            width: 100%;
+            height: 100%;
+            min-height: 560px;
+            display: grid;
+            place-items: center;
+            font-size: 92px;
+        }
+
+        .modal-side {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            background: #fff9f4;
+        }
+
+        .modal-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 34px 38px 22px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(111,72,50,.35) transparent;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-scroll::-webkit-scrollbar { width: 10px; }
+        .modal-scroll::-webkit-scrollbar-thumb {
+            background: rgba(111,72,50,.28);
+            border-radius: 999px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 1px solid rgba(97, 64, 45, .12);
+            background: #fff;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .modal-label {
+            display: inline-flex;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: #f0dfce;
+            color: var(--brown-700);
+            font-weight: 800;
+        }
+
+        .modal-side h2 {
+            margin: 14px 0 8px;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(38px, 4vw, 54px);
+            line-height: .96;
+            color: var(--brown-900);
+        }
+
+        .modal-price {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--brown-900);
+            margin-bottom: 16px;
+        }
+
+        .modal-desc {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .field-title {
+            margin: 14px 0 10px;
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--brown-700);
+        }
+
+        .size-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .size-btn {
+            min-width: 86px;
+            height: 48px;
+            padding: 0 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(98, 64, 44, .14);
+            background: #fff;
+            color: var(--brown-700);
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .size-btn.active {
+            background: var(--brown-900);
+            color: #fff7ef;
+            border-color: transparent;
+        }
+
+        .qty-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid rgba(95, 63, 43, .10);
+            margin-top: 16px;
+        }
+
+        .qty-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 0;
+            background: #f0dfce;
+            color: var(--brown-900);
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .qty-value {
+            width: 34px;
+            text-align: center;
+            font-weight: 900;
+            font-size: 22px;
+        }
+
+        .validation {
+            min-height: 24px;
+            margin-top: 14px;
+            color: #b44335;
+            font-weight: 700;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(110px, auto);
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 14px;
+            position: sticky;
+            bottom: 0;
+            background: #fff9f4;
+            align-items: stretch;
+        }
+
+        .modal-actions .btn-fill,
+        .modal-actions .btn-line {
+            min-height: 54px;
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: none;
+            background: rgba(31,18,12,.30);
+            backdrop-filter: blur(6px);
+        }
+
+        .drawer-overlay.open { display: block; }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(440px, 100%);
+            height: 100vh;
+            z-index: 81;
+            background: #fffaf5;
+            box-shadow: -18px 0 40px rgba(28, 16, 10, .16);
+            transform: translateX(100%);
+            transition: transform .26s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer.open { transform: translateX(0); }
+
+        .drawer-head,
+        .drawer-foot {
+            padding: 22px 22px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .drawer-foot {
+            border-top: 1px solid var(--line);
+            border-bottom: 0;
+            margin-top: auto;
+            display: grid;
+            gap: 14px;
+        }
+
+        .drawer-body {
+            padding: 18px 22px;
+            overflow-y: auto;
+            display: grid;
+            gap: 14px;
+        }
+
+        .drawer-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .drawer-title h3 {
+            margin: 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 84px minmax(0, 1fr);
+            gap: 14px;
+            padding: 14px;
+            border-radius: 20px;
+            background: #fff;
+            border: 1px solid var(--line);
+        }
+
+        .cart-thumb {
+            width: 84px;
+            aspect-ratio: 1 / 1;
+            border-radius: 18px;
+            overflow: hidden;
+            background: linear-gradient(145deg, #f0d8bd, #ead0b2);
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+        }
+
+        .cart-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-info h4 {
+            margin: 0 0 6px;
+            font-size: 18px;
+        }
+
+        .cart-meta {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .mini-qty {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 999px;
+            background: #fffaf5;
+            border: 1px solid var(--line);
+        }
+
+        .mini-qty button {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 0;
+            background: #f0dfce;
+            cursor: pointer;
+        }
+
+        .link-danger {
+            border: 0;
+            background: transparent;
+            color: #bb4e41;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .summary-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-weight: 700;
+        }
+
+        .checkout-shell {
+            width: min(880px, 100%);
+            max-height: 88vh;
+            overflow: hidden;
+            border-radius: 30px;
+            background: #fff9f4;
+            box-shadow: 0 28px 70px rgba(25, 14, 9, .24);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .checkout-head,
+        .checkout-foot {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .checkout-foot {
+            border-top: 1px solid var(--line);
+            border-bottom: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        .checkout-body {
+            padding: 22px 24px;
+            overflow-y: auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        .checkout-body label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--brown-700);
+            font-weight: 800;
+        }
+
+        .checkout-body textarea,
+        .checkout-body input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(95, 63, 43, .12);
+            background: #fff;
+            outline: none;
+        }
+
+        .checkout-body textarea {
+            min-height: 132px;
+            resize: vertical;
+        }
+
+        .gift-card {
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #fff4ea, #f7e3cd);
+            border: 1px solid rgba(152, 108, 74, .14);
+        }
+
+        .gift-grid {
+            display: none;
+            gap: 14px;
+        }
+
+        .gift-grid.open {
+            display: grid;
+        }
+
+        .gift-preview {
+            padding: 18px;
+            border-radius: 22px;
+            background: linear-gradient(145deg, #4e2f1c, #805336);
+            color: #fff7f0;
+        }
+
+        .gift-preview strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 24px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .gift-preview span,
+        .gift-preview p {
+            color: rgba(255, 245, 235, .84);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 26px;
+            transform: translateX(-50%) translateY(18px);
+            min-width: min(420px, calc(100% - 28px));
+            max-width: 520px;
+            padding: 15px 18px;
+            border-radius: 18px;
+            background: rgba(53, 31, 20, .96);
+            color: #fff9f4;
+            box-shadow: 0 20px 38px rgba(26, 15, 9, .24);
+            opacity: 0;
+            pointer-events: none;
+            transition: .24s ease;
+            z-index: 100;
+        }
+
+        .toast.open {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @@media (max-width: 1160px) {
+            .grid-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @@media (max-width: 860px) {
+            .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .modal-grid { grid-template-columns: 1fr; }
+            .modal-fallback { min-height: 260px; }
+            .hero-panel { padding: 0; min-height: 0; }
+            .hero-panel { min-height: 460px; }
+            .hero-panel { align-items: end; }
+            .hero-panel { padding: 34px; }
+        }
+
+        @@media (max-width: 640px) {
+            .shell { width: min(100% - 18px, 100%); }
+            .topbar-inner { padding: 14px 0; align-items: start; flex-direction: column; }
+            .nav-actions { width: 100%; justify-content: start; }
+            .grid-products { grid-template-columns: 1fr; }
+            .hero-content h1 { font-size: 46px; }
+            .hero-content p { font-size: 18px; }
+            .hero-panel { padding: 24px; }
+            .modal-scroll { padding: 32px 22px 22px; }
+            .modal-side h2 { font-size: 46px; }
+            .checkout-head, .checkout-foot, .checkout-body { padding-left: 18px; padding-right: 18px; }
+            .drawer-head, .drawer-body, .drawer-foot { padding-left: 18px; padding-right: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <form id="antiForgeryForm" style="display:none;">
+        @Html.AntiForgeryToken()
+    </form>
+
+    <div class="topbar">
+        <div class="shell topbar-inner">
+            <a href="#kahveSection" class="brand">
+                <div class="brand-mark">C</div>
+                <div class="brand-copy">
+                    <strong>@markaAdi</strong>
+                    <span>@markaAciklama</span>
+                </div>
+            </a>
+
+            <div class="nav-actions">
+                <a href="#kahveSection" class="chip">Kahveler</a>
+                <a href="#icecekSection" class="chip">İçecekler</a>
+                <a href="#tatliSection" class="chip">Tatlılar</a>
+
+                @if (string.IsNullOrWhiteSpace(kullaniciAd))
+                {
+                    <a href="/Giris/MusteriGiris" class="top-btn primary">Hesap oluştur / giriş yap</a>
+                    <a href="/Giris/AdminGiris" class="top-btn">Admin girişi</a>
+                }
+                else
+                {
+                    <a href="/Giris/Cikis" class="top-btn">Çıkış yap</a>
+                }
+
+                <button type="button" class="cart-btn" onclick="toggleDrawer(true)">
+                    <span>Sepet</span>
+                    <strong id="cartCount">0</strong>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="shell">
+        <section class="hero">
+            <div class="hero-panel">
+                <div class="hero-content">
+                    <div class="eyebrow">Cafe, Dessert, Delivery</div>
+                    <h1>Hoş geldin! Gününe eşlik edecek kahveni burada bul.</h1>
+
+                    <div class="hero-actions">
+                        <a href="#kahveSection" class="top-btn primary">Menüyü incele</a>
+                        <button type="button" class="cart-btn" onclick="toggleDrawer(true)">Sepeti aç</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="kahveSection">
+            <div class="section-head">
+                <div class="section-copy">
+                    <h2>Kahveler</h2>
+                    <p>Espresso bazlı, Türk kahvesi ve mevsimlik kahveleri tek vitrinde inceleyebilirsin.</p>
+                </div>
+            </div>
+
+            <div class="chip-row" id="kahveFilters">
+                <button type="button" class="filter-chip active" data-target="kahve" data-category="">Tüm kahveler</button>
+                @foreach (var kategori in kahveKategorileri)
+                {
+                    <button type="button" class="filter-chip" data-target="kahve" data-category="@kategori.KategoriAdi">@kategori.KategoriAdi</button>
+                }
+            </div>
+
+            <div class="grid-products" id="kahveGrid">
+                @foreach (var urun in kahveler)
+                {
+                    <article class="product-card kahve-item" data-category="@urun.Kategori?.KategoriAdi">
+                        <div class="product-image">
+                            <span class="type-pill">Kahve</span>
+                            @if (!string.IsNullOrWhiteSpace(urun.ResimYolu))
+                            {
+                                <img src="@urun.ResimYolu" alt="@urun.Baslik" />
+                            }
+                            else
+                            {
+                                <div class="product-fallback">☕</div>
+                            }
+                        </div>
+                        <div class="product-body">
+                            <div class="product-top">
+                                <h3>@urun.Baslik</h3>
+                                <div class="product-price">@urun.Fiyat.ToString("N2") ₺</div>
+                            </div>
+                            <p class="product-desc">@urun.Aciklama</p>
+                            <span class="category-pill">@urun.Kategori?.KategoriAdi</span>
+                            <div class="product-actions">
+                                <button type="button" class="btn-line" onclick="acDetay('kahve', @urun.Id)">Detayları gör</button>
+                                <button type="button" class="btn-fill" onclick="hizliEkle('kahve', @urun.Id)">Sepete ekle</button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <section class="section" id="icecekSection">
+            <div class="section-head">
+                <div class="section-copy">
+                    <h2>İçecekler</h2>
+                    <p>Soğuk ve ferah içecekleri kahvelerden ayrı olarak burada inceleyebilirsin.</p>
+                </div>
+            </div>
+
+            <div class="chip-row" id="icecekFilters">
+                <button type="button" class="filter-chip active" data-target="icecek" data-category="">Tüm içecekler</button>
+                @foreach (var kategori in icecekKategorileri)
+                {
+                    <button type="button" class="filter-chip" data-target="icecek" data-category="@kategori.KategoriAdi">@kategori.KategoriAdi</button>
+                }
+            </div>
+
+            @if (icecekler.Any())
+            {
+                <div class="grid-products" id="icecekGrid">
+                    @foreach (var urun in icecekler)
+                    {
+                        <article class="product-card icecek-item" data-category="@urun.Kategori?.KategoriAdi">
+                            <div class="product-image">
+                                <span class="type-pill">İçecek</span>
+                                @if (!string.IsNullOrWhiteSpace(urun.ResimYolu))
+                                {
+                                    <img src="@urun.ResimYolu" alt="@urun.Baslik" />
+                                }
+                                else
+                                {
+                                    <div class="product-fallback">🥤</div>
+                                }
+                            </div>
+                            <div class="product-body">
+                                <div class="product-top">
+                                    <h3>@urun.Baslik</h3>
+                                    <div class="product-price">@urun.Fiyat.ToString("N2") ₺</div>
+                                </div>
+                                <p class="product-desc">@urun.Aciklama</p>
+                                <span class="category-pill">@urun.Kategori?.KategoriAdi</span>
+                                <div class="product-actions">
+                                    <button type="button" class="btn-line" onclick="acDetay('icecek', @urun.Id)">Detayları gör</button>
+                                    <button type="button" class="btn-fill" onclick="hizliEkle('icecek', @urun.Id)">Sepete ekle</button>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-box">Seçilen içecek kategorisinde ürün bulunamadı.</div>
+            }
+        </section>
+
+        <div class="section-divider"></div>
+
+        <section class="section" id="tatliSection">
+            <div class="section-head">
+                <div class="section-copy">
+                    <h2>Tatlılar</h2>
+                    <p>Kahve yanına eşlik edecek tatlıları ayrı bölümde, temiz bir akışla görebilirsin.</p>
+                </div>
+            </div>
+
+            <div class="chip-row" id="tatliFilters">
+                <button type="button" class="filter-chip active" data-target="tatli" data-category="">Tüm tatlılar</button>
+                @foreach (var kategori in tatliKategorileri)
+                {
+                    <button type="button" class="filter-chip" data-target="tatli" data-category="@kategori.KategoriAdi">@kategori.KategoriAdi</button>
+                }
+            </div>
+
+            <div class="grid-products" id="tatliGrid">
+                @foreach (var urun in tatlilar)
+                {
+                    <article class="product-card tatli-item" data-category="@urun.Kategori?.KategoriAdi">
+                        <div class="product-image">
+                            <span class="type-pill">Tatlı</span>
+                            @if (!string.IsNullOrWhiteSpace(urun.ResimYolu))
+                            {
+                                <img src="@urun.ResimYolu" alt="@urun.Baslik" />
+                            }
+                            else
+                            {
+                                <div class="product-fallback">🍰</div>
+                            }
+                        </div>
+                        <div class="product-body">
+                            <div class="product-top">
+                                <h3>@urun.Baslik</h3>
+                                <div class="product-price">@urun.Fiyat.ToString("N2") ₺</div>
+                            </div>
+                            <p class="product-desc">@urun.Aciklama</p>
+                            <span class="category-pill">@urun.Kategori?.KategoriAdi</span>
+                            <div class="product-actions">
+                                <button type="button" class="btn-line" onclick="acDetay('tatli', @urun.Id)">Detayları gör</button>
+                                <button type="button" class="btn-fill" onclick="tatliSepeteEkle(@urun.Id)">Sepete ekle</button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    </main>
+
+    <div class="overlay" id="detayOverlay" onclick="overlayKapat(event, 'detayOverlay', kapatDetay)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-grid">
+                <div class="modal-visual" id="modalVisual"></div>
+                <div class="modal-side">
+                    <button type="button" class="close-btn" onclick="kapatDetay()">×</button>
+                    <div class="modal-scroll">
+                        <span class="modal-label" id="modalTypeLabel">Ürün</span>
+                        <h2 id="modalName">Ürün</h2>
+                        <div class="category-pill" id="modalCategory"></div>
+                        <div class="modal-price" id="modalPrice"></div>
+                        <p class="modal-desc" id="modalDescription"></p>
+
+                        <div id="sizeSection">
+                            <div class="field-title" id="sizeFieldLabel">Boyut</div>
+                            <div class="size-row" id="sizeOptions"></div>
+                        </div>
+
+                        <div class="qty-row">
+                            <button type="button" class="qty-btn" onclick="adetAzalt()">−</button>
+                            <div class="qty-value" id="qtyValue">1</div>
+                            <button type="button" class="qty-btn" onclick="adetArtir()">+</button>
+                        </div>
+
+                        <div class="validation" id="modalValidation"></div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn-fill" onclick="sepeteEkleDetaydan()">Sepete ekle</button>
+                            <button type="button" class="btn-line" onclick="kapatDetay()">Kapat</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+    <aside class="drawer" id="cartDrawer">
+        <div class="drawer-head">
+            <div class="drawer-title">
+                <h3>Sepet</h3>
+                <button type="button" class="close-btn" style="position:static;width:46px;height:46px;" onclick="toggleDrawer(false)">×</button>
+            </div>
+        </div>
+        <div class="drawer-body" id="cartItems"></div>
+        <div class="drawer-foot">
+            <div class="summary-line">
+                <span>Ara toplam</span>
+                <strong id="cartSubtotal">0,00 ₺</strong>
+            </div>
+            <button type="button" class="btn-fill" onclick="checkoutAc()">Siparişi tamamla</button>
+        </div>
+    </aside>
+
+    <div class="overlay" id="checkoutOverlay" onclick="overlayKapat(event, 'checkoutOverlay', checkoutKapat)">
+        <div class="checkout-shell" onclick="event.stopPropagation()">
+            <div class="checkout-head">
+                <div class="drawer-title">
+                    <h3>Siparişi Tamamla</h3>
+                    <button type="button" class="close-btn" style="position:static;width:46px;height:46px;" onclick="checkoutKapat()">×</button>
+                </div>
+            </div>
+            <div class="checkout-body">
+                <div>
+                    <label for="checkoutAddress">Teslimat adresi</label>
+                    <textarea id="checkoutAddress" placeholder="Adres bilgisini buraya yazın"></textarea>
+                </div>
+
+                <div class="gift-card">
+                    <label style="display:flex;align-items:start;gap:12px;margin:0;">
+                        <input type="checkbox" id="giftToggle" style="width:18px;height:18px;margin-top:3px;" onchange="hediyeAlaniniGuncelle()" />
+                        <span>
+                            <strong style="display:block;font-size:18px;color:#3d2618;">Birine gönder</strong>
+                            <span style="display:block;color:#7d6657;line-height:1.7;">Siparişi bir başkası için hazırla, isim ekle ve kısa bir not bırak.</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="gift-grid" id="giftFields">
+                    <div>
+                        <label for="recipientName">Teslim edilecek kişi</label>
+                        <input id="recipientName" placeholder="Alıcı adı" />
+                    </div>
+                    <div>
+                        <label for="recipientPhone">Teslimat telefonu</label>
+                        <input id="recipientPhone" placeholder="Telefon numarası" />
+                    </div>
+                    <div>
+                        <label for="giftMessage">Hediye notu</label>
+                        <textarea id="giftMessage" placeholder="Kısa bir not bırakabilirsiniz"></textarea>
+                    </div>
+                    <div class="gift-preview">
+                        <strong>Hediye kartı önizlemesi</strong>
+                        <span id="giftPreviewName">Sipariş özel olarak hazırlanıyor.</span>
+                        <p id="giftPreviewMessage" style="margin-top:10px;">Notunuz burada görünecek.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="checkout-foot">
+                <div class="summary-line">
+                    <span>Ödenecek toplam</span>
+                    <strong id="checkoutSubtotal">0,00 ₺</strong>
+                </div>
+                <div id="checkoutValidation" class="validation" style="margin-top:0;"></div>
+                <div style="display:grid;grid-template-columns:1fr auto;gap:12px;">
+                    <button type="button" class="btn-fill" onclick="siparisiTamamla()">Siparişi onayla</button>
+                    <button type="button" class="btn-line" onclick="checkoutKapat()">Vazgeç</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const antiForgeryToken = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+        const kullaniciGirisli = @(!string.IsNullOrWhiteSpace(kullaniciAd) ? "true" : "false");
+        let aktifUrun = null;
+        let secilenBoyut = "";
+        let secilenAdet = 1;
+        let aktifSepet = { items: [], itemCount: 0, subtotal: 0 };
+
+        function paraYazdir(value) {
+            return Number(value || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function toastGoster(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('open');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.remove('open'), 2600);
+        }
+
+        function girisGerekirseYonlendir() {
+            window.location.href = '/Giris/MusteriGiris';
+        }
+
+        async function jsonIstek(url, options = {}) {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': antiForgeryToken,
+                    ...(options.headers || {})
+                }
+            });
+
+            let payload = {};
+            try { payload = await response.json(); } catch { }
+
+            if (response.status === 401) {
+                girisGerekirseYonlendir();
+                return null;
+            }
+
+            return { ok: response.ok, status: response.status, payload };
+        }
+
+        function filtreleriBagla(containerId, itemClass) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.querySelectorAll('.filter-chip').forEach(button => {
+                button.addEventListener('click', () => {
+                    container.querySelectorAll('.filter-chip').forEach(i => i.classList.remove('active'));
+                    button.classList.add('active');
+
+                    const kategori = button.dataset.category || '';
+                    document.querySelectorAll('.' + itemClass).forEach(card => {
+                        const cardKategori = card.dataset.category || '';
+                        card.style.display = !kategori || cardKategori === kategori ? '' : 'none';
+                    });
+                });
+            });
+        }
+
+        filtreleriBagla('kahveFilters', 'kahve-item');
+        filtreleriBagla('icecekFilters', 'icecek-item');
+        filtreleriBagla('tatliFilters', 'tatli-item');
+
+        async function acDetay(tip, id) {
+            const sonuc = await fetch(`/Home/UrunDetay?tip=${tip}&id=${id}`);
+            const data = await sonuc.json();
+            if (!sonuc.ok || !data.success) {
+                toastGoster(data.message || 'Ürün detayları alınamadı.');
+                return;
+            }
+
+            aktifUrun = data.product;
+            secilenAdet = 1;
+            secilenBoyut = "";
+
+            document.getElementById('qtyValue').textContent = '1';
+            document.getElementById('modalValidation').textContent = '';
+            document.getElementById('modalTypeLabel').textContent = tip === 'kahve' ? 'Kahve' : tip === 'icecek' ? 'İçecek' : 'Tatlı';
+            document.getElementById('modalName').textContent = aktifUrun.name;
+            document.getElementById('modalCategory').textContent = aktifUrun.category || 'Kategori';
+            document.getElementById('modalPrice').textContent = paraYazdir(aktifUrun.price);
+            document.getElementById('modalDescription').textContent = aktifUrun.description || 'Açıklama bulunmuyor.';
+
+            const visual = document.getElementById('modalVisual');
+            if (aktifUrun.imageUrl) {
+                visual.innerHTML = `<img src="${aktifUrun.imageUrl}" alt="${aktifUrun.name}">`;
+            } else {
+                const icon = tip === 'tatli' ? '🍰' : tip === 'icecek' ? '🥤' : '☕';
+                visual.innerHTML = `<div class="modal-fallback">${icon}</div>`;
+            }
+
+            const sizeSection = document.getElementById('sizeSection');
+            const sizeFieldLabel = document.getElementById('sizeFieldLabel');
+            const sizeOptions = document.getElementById('sizeOptions');
+            sizeOptions.innerHTML = '';
+
+            if (Array.isArray(aktifUrun.sizeOptions) && aktifUrun.sizeOptions.length > 0) {
+                sizeSection.style.display = '';
+                sizeFieldLabel.textContent = tip === 'icecek' ? 'İçecek Boyutu' : 'Kahve Boyutu';
+                aktifUrun.sizeOptions.forEach(size => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'size-btn';
+                    button.textContent = size;
+                    button.onclick = () => {
+                        secilenBoyut = size;
+                        sizeOptions.querySelectorAll('.size-btn').forEach(x => x.classList.remove('active'));
+                        button.classList.add('active');
+                        document.getElementById('modalValidation').textContent = '';
+                    };
+                    sizeOptions.appendChild(button);
+                });
+            } else {
+                sizeSection.style.display = 'none';
+                secilenBoyut = '';
+            }
+
+            document.getElementById('detayOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function kapatDetay() {
+            document.getElementById('detayOverlay').classList.remove('open');
+            document.body.style.overflow = '';
+            aktifUrun = null;
+            secilenBoyut = '';
+            secilenAdet = 1;
+        }
+
+        function overlayKapat(event, overlayId, closeFn) {
+            if (event.target.id === overlayId) closeFn();
+        }
+
+        function adetArtir() {
+            secilenAdet += 1;
+            document.getElementById('qtyValue').textContent = secilenAdet;
+        }
+
+        function adetAzalt() {
+            secilenAdet = Math.max(1, secilenAdet - 1);
+            document.getElementById('qtyValue').textContent = secilenAdet;
+        }
+
+        async function hizliEkle(tip, id) {
+            await acDetay(tip, id);
+        }
+
+        async function tatliSepeteEkle(id) {
+            const sonuc = await jsonIstek('/Home/SepeteEkle', {
+                method: 'POST',
+                body: JSON.stringify({
+                    id: id,
+                    tip: 'tatli',
+                    quantity: 1
+                })
+            });
+
+            if (!sonuc) return;
+            if (!sonuc.ok) {
+                toastGoster(sonuc.payload.message || 'Ürün sepete eklenemedi.');
+                return;
+            }
+
+            aktifSepet = sonuc.payload.cart;
+            sepetiCiz();
+            toastGoster(sonuc.payload.message || 'Ürün sepete eklendi.');
+        }
+
+        async function sepeteEkleDetaydan() {
+            if (!aktifUrun) return;
+
+            if ((aktifUrun.type === 'kahve' || aktifUrun.type === 'icecek') && !secilenBoyut) {
+                document.getElementById('modalValidation').textContent = aktifUrun.type === 'icecek'
+                    ? 'Lütfen içecek boyutu seçin.'
+                    : 'Lütfen kahve boyutu seçin.';
+                return;
+            }
+
+            const sonuc = await jsonIstek('/Home/SepeteEkle', {
+                method: 'POST',
+                body: JSON.stringify({
+                    id: aktifUrun.id,
+                    tip: aktifUrun.type,
+                    quantity: secilenAdet,
+                    secilenBoyut: secilenBoyut
+                })
+            });
+
+            if (!sonuc) return;
+            if (!sonuc.ok) {
+                document.getElementById('modalValidation').textContent = sonuc.payload.message || 'Ürün sepete eklenemedi.';
+                return;
+            }
+
+            aktifSepet = sonuc.payload.cart;
+            sepetiCiz();
+            kapatDetay();
+            toastGoster(sonuc.payload.message || 'Ürün sepete eklendi.');
+        }
+
+        async function sepetiYukle() {
+            const response = await fetch('/Home/Sepet');
+            const cart = await response.json();
+            aktifSepet = cart;
+            sepetiCiz();
+        }
+
+        function sepetiCiz() {
+            const count = aktifSepet.itemCount || 0;
+            document.getElementById('cartCount').textContent = count;
+            document.getElementById('cartSubtotal').textContent = paraYazdir(aktifSepet.subtotal || 0);
+            document.getElementById('checkoutSubtotal').textContent = paraYazdir(aktifSepet.subtotal || 0);
+
+            const host = document.getElementById('cartItems');
+            host.innerHTML = '';
+
+            if (!aktifSepet.items || !aktifSepet.items.length) {
+                host.innerHTML = '<div class="empty-box">Sepetiniz şu an boş.</div>';
+                return;
+            }
+
+            aktifSepet.items.forEach(item => {
+                const visual = item.imageUrl
+                    ? `<img src="${item.imageUrl}" alt="${item.name}">`
+                    : (item.type === 'tatli' ? '🍰' : item.type === 'icecek' ? '🥤' : '☕');
+
+                const wrapper = document.createElement('article');
+                wrapper.className = 'cart-item';
+                wrapper.innerHTML = `
+                    <div class="cart-thumb">${item.imageUrl ? visual : `<span>${visual}</span>`}</div>
+                    <div class="cart-info">
+                        <h4>${item.name}</h4>
+                        <div class="cart-meta">
+                            <div>${item.category || 'Kategori'}</div>
+                            <div>${item.size || 'Standart porsiyon'}</div>
+                            <div>${paraYazdir(item.lineTotal)}</div>
+                        </div>
+                        <div class="cart-controls">
+                            <div class="mini-qty">
+                                <button type="button" onclick="sepetAdetDegistir('${item.type}', ${item.id}, '${item.size || ''}', ${item.quantity - 1})">−</button>
+                                <strong>${item.quantity}</strong>
+                                <button type="button" onclick="sepetAdetDegistir('${item.type}', ${item.id}, '${item.size || ''}', ${item.quantity + 1})">+</button>
+                            </div>
+                            <button type="button" class="link-danger" onclick="sepettenSil('${item.type}', ${item.id}, '${item.size || ''}')">Sil</button>
+                        </div>
+                    </div>`;
+                host.appendChild(wrapper);
+            });
+        }
+
+        async function sepetAdetDegistir(tip, id, boyut, quantity) {
+            if (quantity <= 0) {
+                await sepettenSil(tip, id, boyut);
+                return;
+            }
+
+            const sonuc = await jsonIstek('/Home/SepetAdetGuncelle', {
+                method: 'POST',
+                body: JSON.stringify({
+                    id,
+                    tip,
+                    quantity,
+                    secilenBoyut: boyut
+                })
+            });
+
+            if (!sonuc) return;
+            if (!sonuc.ok) {
+                toastGoster(sonuc.payload.message || 'Sepet güncellenemedi.');
+                return;
+            }
+
+            aktifSepet = sonuc.payload.cart;
+            sepetiCiz();
+        }
+
+        async function sepettenSil(tip, id, boyut) {
+            const sonuc = await jsonIstek('/Home/SepettenSil', {
+                method: 'POST',
+                body: JSON.stringify({
+                    id,
+                    tip,
+                    secilenBoyut: boyut
+                })
+            });
+
+            if (!sonuc) return;
+            if (!sonuc.ok) {
+                toastGoster(sonuc.payload.message || 'Ürün silinemedi.');
+                return;
+            }
+
+            aktifSepet = sonuc.payload.cart;
+            sepetiCiz();
+            toastGoster('Ürün sepetten çıkarıldı.');
+        }
+
+        function toggleDrawer(forceOpen) {
+            const drawer = document.getElementById('cartDrawer');
+            const overlay = document.getElementById('drawerOverlay');
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('open');
+
+            drawer.classList.toggle('open', shouldOpen);
+            overlay.classList.toggle('open', shouldOpen);
+            document.body.style.overflow = shouldOpen ? 'hidden' : '';
+        }
+
+        function checkoutAc() {
+            if (!aktifSepet.items || !aktifSepet.items.length) {
+                toastGoster('Önce sepete ürün ekleyin.');
+                return;
+            }
+
+            document.getElementById('checkoutValidation').textContent = '';
+            document.getElementById('checkoutAddress').value = '';
+            document.getElementById('giftToggle').checked = false;
+            document.getElementById('recipientName').value = '';
+            document.getElementById('recipientPhone').value = '';
+            document.getElementById('giftMessage').value = '';
+            hediyeAlaniniGuncelle();
+
+            document.getElementById('checkoutOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function checkoutKapat() {
+            document.getElementById('checkoutOverlay').classList.remove('open');
+            document.body.style.overflow = '';
+            document.getElementById('giftToggle').checked = false;
+            hediyeAlaniniGuncelle();
+        }
+
+        function hediyeAlaniniGuncelle() {
+            const acik = document.getElementById('giftToggle').checked;
+            document.getElementById('giftFields').classList.toggle('open', acik);
+            hediyeOnizlemeyiGuncelle();
+        }
+
+        function hediyeOnizlemeyiGuncelle() {
+            const isim = document.getElementById('recipientName').value.trim();
+            const not = document.getElementById('giftMessage').value.trim();
+            document.getElementById('giftPreviewName').textContent = isim
+                ? `${isim} için özel olarak hazırlanıyor.`
+                : 'Sipariş özel olarak hazırlanıyor.';
+            document.getElementById('giftPreviewMessage').textContent = not || 'Notunuz burada görünecek.';
+        }
+
+        document.getElementById('recipientName').addEventListener('input', hediyeOnizlemeyiGuncelle);
+        document.getElementById('giftMessage').addEventListener('input', hediyeOnizlemeyiGuncelle);
+
+        async function siparisiTamamla() {
+            const payload = {
+                address: document.getElementById('checkoutAddress').value.trim(),
+                isGift: document.getElementById('giftToggle').checked,
+                recipientName: document.getElementById('recipientName').value.trim(),
+                recipientPhone: document.getElementById('recipientPhone').value.trim(),
+                giftMessage: document.getElementById('giftMessage').value.trim()
+            };
+
+            const validation = document.getElementById('checkoutValidation');
+            validation.textContent = '';
+
+            const sonuc = await jsonIstek('/Home/SiparisTamamla', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            if (!sonuc) return;
+            if (!sonuc.ok) {
+                validation.textContent = sonuc.payload.message || 'Sipariş tamamlanamadı.';
+                return;
+            }
+
+            aktifSepet = sonuc.payload.cart;
+            sepetiCiz();
+            checkoutKapat();
+            toggleDrawer(false);
+            toastGoster(`Sipariş alındı. Sipariş no: ${sonuc.payload.orderNumber}`);
+        }
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            kapatDetay();
+            checkoutKapat();
+            toggleDrawer(false);
+        });
+
+        sepetiYukle();
+    </script>
+</body>
+</html>

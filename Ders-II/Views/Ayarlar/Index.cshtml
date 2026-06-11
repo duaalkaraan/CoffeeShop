@@ -1,0 +1,140 @@
+@model Ders_II.Models.Ayar
+@{
+    ViewData["Title"] = "Ayarlar";
+    ViewData["Subtitle"] = "Kafe bilgilerini ve servis ayarlarını güncelleyin";
+    ViewData["Active"] = "ayarlar";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+<style>
+    .page-stack { display: grid; gap: 18px; }
+    .hero { display: flex; align-items: start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .hero-copy { display: flex; align-items: start; gap: 16px; }
+    .hero-line { width: 5px; min-height: 74px; border-radius: 999px; background: linear-gradient(180deg, #9b6635, #e1c29f); }
+    .hero h1 { margin: 0 0 8px; font-family: 'Playfair Display', serif; font-size: 28px; color: #2d1c13; }
+    .hero p { margin: 0; color: #7f6758; line-height: 1.75; }
+    .layout { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; }
+    .panel { padding: 22px; border-radius: 22px; background: rgba(255,255,255,.84); border: 1px solid rgba(95,63,43,.08); box-shadow: 0 16px 32px rgba(63,38,24,.06); }
+    .panel h3 { margin: 0 0 18px; font-family: 'Playfair Display', serif; color: #2d1c13; font-size: 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .fg { margin-bottom: 14px; }
+    .fg label { display: block; margin-bottom: 7px; color: #6f594b; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .fg input, .fg textarea { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid rgba(95,63,43,.10); background: #fff; outline: none; }
+    .fg textarea { min-height: 110px; resize: vertical; }
+    .check-grid { display: grid; gap: 12px; margin-top: 8px; }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 16px; background: #fffaf5; border: 1px solid rgba(95,63,43,.08); }
+    .save-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+    .save-btn { height: 48px; padding: 0 22px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; background: linear-gradient(135deg, #8f5b2f, #6d431f); color: #fff8f2; }
+    .ok { color: #3a7a4f; font-weight: 700; }
+    .preview-card { padding: 26px; border-radius: 24px; background: linear-gradient(145deg, #4a2d1c, #7d522f); color: #fff9f4; box-shadow: 0 24px 44px rgba(47,28,18,.16); }
+    .preview-badge { display: inline-flex; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.12); color: #f3dbc1; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .preview-card h2 { margin: 16px 0 10px; font-family: 'Playfair Display', serif; font-size: 36px; }
+    .preview-card p { margin: 0; color: rgba(255,247,239,.82); line-height: 1.8; }
+    .preview-list { display: grid; gap: 12px; margin-top: 22px; }
+    .preview-item { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08); }
+    .preview-item strong { display: block; margin-bottom: 5px; font-size: 13px; color: #f2ddca; }
+    .preview-item span { color: rgba(255,247,239,.82); font-size: 14px; }
+    @@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr; } }
+</style>
+}
+
+<div class="page-stack">
+    <section class="hero">
+        <div class="hero-copy">
+            <div class="hero-line"></div>
+            <div>
+                <h1>Ayarlar</h1>
+                <p>Marka bilgilerini, teslimat notlarını ve müşteri tarafında görünecek temel ayarları buradan düzenleyebilirsiniz.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="layout">
+        <section class="panel">
+            <h3>Kafe Bilgileri</h3>
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div class="grid">
+                    <div class="fg">
+                        <label asp-for="MarkaAdi"></label>
+                        <input asp-for="MarkaAdi" />
+                    </div>
+                    <div class="fg">
+                        <label asp-for="Telefon"></label>
+                        <input asp-for="Telefon" />
+                    </div>
+                </div>
+                <div class="grid">
+                    <div class="fg">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" />
+                    </div>
+                    <div class="fg">
+                        <label asp-for="InstagramUrl"></label>
+                        <input asp-for="InstagramUrl" />
+                    </div>
+                </div>
+                <div class="fg">
+                    <label asp-for="KisaAciklama"></label>
+                    <textarea asp-for="KisaAciklama"></textarea>
+                </div>
+                <div class="fg">
+                    <label asp-for="Adres"></label>
+                    <textarea asp-for="Adres"></textarea>
+                </div>
+                <div class="grid">
+                    <div class="fg">
+                        <label asp-for="CalismaSaatleri"></label>
+                        <input asp-for="CalismaSaatleri" />
+                    </div>
+                    <div class="fg">
+                        <label asp-for="TeslimatNotu"></label>
+                        <input asp-for="TeslimatNotu" />
+                    </div>
+                </div>
+                <div class="check-grid">
+                    <label class="check-item"><input asp-for="TeslimatAktif" /> Teslimat sistemi aktif</label>
+                    <label class="check-item"><input asp-for="HediyeSiparisiAktif" /> Hediye siparişi aktif</label>
+                </div>
+                <div class="save-row">
+                    @if (ViewBag.Basarili == true)
+                    {
+                        <span class="ok">Ayarlar başarıyla kaydedildi.</span>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                    <button type="submit" class="save-btn">Ayarları Kaydet</button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="preview-card">
+            <span class="preview-badge">Canlı Önizleme</span>
+            <h2>@Model.MarkaAdi</h2>
+            <p>@(string.IsNullOrWhiteSpace(Model.KisaAciklama) ? "Kahve, içecek ve tatlı vitrini" : Model.KisaAciklama)</p>
+
+            <div class="preview-list">
+                <div class="preview-item">
+                    <strong>İletişim</strong>
+                    <span>@(string.IsNullOrWhiteSpace(Model.Telefon) ? "Telefon bilgisi girilmedi" : Model.Telefon)</span>
+                </div>
+                <div class="preview-item">
+                    <strong>Çalışma Saatleri</strong>
+                    <span>@(string.IsNullOrWhiteSpace(Model.CalismaSaatleri) ? "Çalışma saati girilmedi" : Model.CalismaSaatleri)</span>
+                </div>
+                <div class="preview-item">
+                    <strong>Teslimat Notu</strong>
+                    <span>@(string.IsNullOrWhiteSpace(Model.TeslimatNotu) ? "Teslimat notu girilmedi" : Model.TeslimatNotu)</span>
+                </div>
+                <div class="preview-item">
+                    <strong>Servis Durumu</strong>
+                    <span>@(Model.TeslimatAktif ? "Teslimat açık" : "Teslimat kapalı") • @(Model.HediyeSiparisiAktif ? "Hediye siparişi açık" : "Hediye siparişi kapalı")</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
